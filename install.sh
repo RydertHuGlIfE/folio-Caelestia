@@ -14,27 +14,10 @@ sudo pacman -S --needed --noconfirm git base-devel
 git clone --depth 1 https://github.com/omacom/folio.git "$BUILD_DIR/folio"
 cd "$BUILD_DIR/folio"
 
-if [[ -f PKGBUILD ]]; then
-  makepkg -si --noconfirm
-elif [[ -f packaging/arch/PKGBUILD ]]; then
-  cp packaging/arch/PKGBUILD .
-  makepkg -si --noconfirm
-else
-  # Fallback build if upstream repo has no PKGBUILD in root
-  if [[ -f meson.build ]]; then
-    sudo pacman -S --needed --noconfirm meson ninja qt6-base qt6-declarative quickshell
-    meson setup build --prefix=/usr
-    ninja -C build
-    sudo ninja -C build install
-  elif [[ -f Cargo.toml ]]; then
-    sudo pacman -S --needed --noconfirm rust cargo
-    cargo build --release
-    sudo install -Dm755 target/release/folio /usr/bin/folio
-  else
-    echo "Error: Unknown build system in https://github.com/omacom/folio"
-    exit 1
-  fi
-fi
+sudo pacman -S --needed --noconfirm cmake ninja qt6-base qt6-declarative qt6-wayland layer-shell-qt
+cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+sudo cmake --install build
 
 echo "[2/5] Setting up live Caelestia -> Omarchy colors.toml sync..."
 mkdir -p "$BIN_DIR" "$SYSTEMD_USER_DIR" "$HOME/.local/state/omarchy/current/theme"
