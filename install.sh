@@ -122,22 +122,42 @@ org.freedesktop.impl.portal.FileChooser=folio
 PORTEOF
 systemctl --user restart xdg-desktop-portal.service 2>/dev/null || true
 
-echo "[4/5] Wiring SUPER+E keybind for Caelestia / Hyprland..."
+echo "[4/5] Optional SUPER + E Keybind Setup"
+TARGET_KEYBIND_FILE=""
 if [[ -f "$HYPR_DIR/hyprland/keybinds.lua" ]]; then
-  if ! grep -Fq "\"folio\"" "$HYPR_DIR/hyprland/keybinds.lua"; then
-    sed -i -E '0,/^\}/s|^\}|  { "SUPER", "E", "exec", "folio" },\n\}|' "$HYPR_DIR/hyprland/keybinds.lua"
-    echo "  -> Updated $HYPR_DIR/hyprland/keybinds.lua"
-  fi
+  TARGET_KEYBIND_FILE="$HYPR_DIR/hyprland/keybinds.lua"
 elif [[ -f "$HYPR_DIR/hyprland/keybinds.conf" ]]; then
-  if ! grep -Fq "exec, folio" "$HYPR_DIR/hyprland/keybinds.conf"; then
-    printf '\nbind = SUPER, E, exec, folio\n' >> "$HYPR_DIR/hyprland/keybinds.conf"
-    echo "  -> Updated $HYPR_DIR/hyprland/keybinds.conf"
-  fi
+  TARGET_KEYBIND_FILE="$HYPR_DIR/hyprland/keybinds.conf"
 elif [[ -f "$HYPR_DIR/hyprland.conf" ]]; then
-  if ! grep -Fq "exec, folio" "$HYPR_DIR/hyprland.conf"; then
-    printf '\nbind = SUPER, E, exec, folio\n' >> "$HYPR_DIR/hyprland.conf"
-    echo "  -> Updated $HYPR_DIR/hyprland.conf"
+  TARGET_KEYBIND_FILE="$HYPR_DIR/hyprland.conf"
+fi
+
+if [[ -n "$TARGET_KEYBIND_FILE" ]]; then
+  echo "Detected keybinds file: $TARGET_KEYBIND_FILE"
+  echo "Note: In Caelestia setups, keybinds are stored in ~/.config/hypr/hyprland/keybinds.lua."
+  echo "If your keybinds are in this path, this option will append the SUPER + E binding for folio."
+  read -r -p "Do you want to bind SUPER + E to folio in $TARGET_KEYBIND_FILE? [y/N]: " BIND_REPLY
+  if [[ "$BIND_REPLY" =~ ^[Yy]$ ]]; then
+    if [[ "$TARGET_KEYBIND_FILE" == *.lua ]]; then
+      if ! grep -Fq '"folio"' "$TARGET_KEYBIND_FILE"; then
+        printf '\ncreate_bind("SUPER + E", hl.dsp.exec_cmd("folio"))\n' >> "$TARGET_KEYBIND_FILE"
+        echo "  -> Added create_bind(\"SUPER + E\", hl.dsp.exec_cmd(\"folio\")) to $TARGET_KEYBIND_FILE"
+      else
+        echo "  -> folio is already present in $TARGET_KEYBIND_FILE, skipping."
+      fi
+    else
+      if ! grep -Fq "exec, folio" "$TARGET_KEYBIND_FILE"; then
+        printf '\nbind = SUPER, E, exec, folio\n' >> "$TARGET_KEYBIND_FILE"
+        echo "  -> Added bind = SUPER, E, exec, folio to $TARGET_KEYBIND_FILE"
+      else
+        echo "  -> folio is already present in $TARGET_KEYBIND_FILE, skipping."
+      fi
+    fi
+  else
+    echo "  -> Skipped keybind setup. You can bind 'folio' manually anytime."
   fi
+else
+  echo "  -> No Hyprland keybinds file found. Bind 'folio' manually in your config."
 fi
 
 echo "[5/5] Reloading Hyprland..."
