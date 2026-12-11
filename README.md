@@ -15,3 +15,6 @@ git clone [https://github.com/RydertHuGlIfE/folio-Caelestia.git](https://github.
 cd folio-Caelestia
 chmod +x install.sh
 ./install.sh
+```
+
+After this You can use "folio" in terminal or bind it with your keybinds to start using :D
