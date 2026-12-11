@@ -2,7 +2,6 @@
 
 One-command source builder and installer for Omarchy's **Folio** file manager (`omacom/folio`) on **Caelestia / Hyprland** with automatic live theme syncing.
 
-One-command source builder and installer for Omarchy\x27s **Folio** file manager (`omacom/folio`) on **Caelestia / Hyprland** with automatic live theme syncing.
 
 ## Features
 - Clones and builds `https://github.com/omacom/folio` directly from source using CMake and Ninja
