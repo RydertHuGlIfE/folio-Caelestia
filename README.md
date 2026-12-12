@@ -10,7 +10,7 @@ One-command source builder and installer for Omarchy's **Folio** file manager (`
 
 ## Install
 ```bash
-git clone [https://github.com/RydertHuGlIfE/folio-Caelestia.git](https://github.com/RydertHuGlIfE/folio-Caelestia.git)
+git clone https://github.com/RydertHuGlIfE/folio-Caelestia.git
 cd folio-Caelestia
 chmod +x install.sh
 ./install.sh
